@@ -7,12 +7,11 @@ An interactive, educational engineering web application and reproducible scienti
 
 ## Live Links & Deployment Status
 
-> **Note:** Cloud URLs require authentication to the team's GitHub and Streamlit Community Cloud accounts. Once pushed and deployed (instructions below), update `2_URL.txt` and this table with the verified live URLs.
-
-| Deliverable | Entry Point | Status |
+| Deliverable | Public URL / Entry Point | Status |
 |---|---|---|
-| **Streamlit Web Application** | `app/app.py` | Ready for [Streamlit Community Cloud](https://share.streamlit.io) (verified locally on `http://localhost:8501`) |
-| **Quarto Project Website** | `site/_quarto.yml` | Ready for GitHub Pages (auto-deploys via `.github/workflows/publish-site.yml`) |
+| **Quarto Project Website** | [https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/](https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/) | **LIVE** (auto-deployed via `.github/workflows/publish-site.yml`) |
+| **GitHub Repository** | [https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator) | **LIVE** (`main` branch) |
+| **Streamlit Web Application** | `app/app.py` ([1-Click Deploy on Streamlit Cloud](https://share.streamlit.io/deploy?repository=maryamshahid7/MME429-G3-Weld-Thermal-Simulator&branch=main&mainModule=app/app.py)) | Ready for 1-click sign-in on Streamlit Community Cloud (verified locally on `http://localhost:8501`) |
 | **Analysis Notebook** | `notebooks/analysis.ipynb` | Executed end-to-end (`14/14` code cells, Colab-compatible) |
 | **Automated Test Suite** | `tests/` | **29/29 tests passing** (`pytest -v tests/`, incl. exact baseline regression) |
 
