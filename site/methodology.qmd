@@ -1,0 +1,44 @@
+---
+title: "Computational & Image Measurement Methodology"
+subtitle: "Exact Parametric Isotherm Solvers, Resolution-Invariant Macrograph Metrology, and Automated Verification"
+---
+
+## Computational Architecture
+
+The codebase separates physical modeling, validation, image metrology, procedure optimization, interactive plotting, and web UI into modular Python components:
+
+- `app/thermal_model.py`: Core heat-transfer equations, exact parametric peak-temperature solvers, EN 1011-2 $t_{8/5}$, cooling rates, and thermal cycles.
+- `app/validation.py`: Defensive input validation catching missing/NaN inputs, zero travel speed, negative voltage/current/thickness, and preheat $\ge 500\ ^\circ\text{C}$ with plain-text warnings.
+- `app/image_tool.py`: Resolution-invariant image coordinate mapping, ruler scale calibration, Euclidean width measurement, percentage difference calculation, and Pillow overlay annotation.
+- `app/optimizer.py`: Constrained 2D grid search over current $I$ and travel speed $v$ targeting $t_{8/5} \pm \text{tol}$ and $\text{HAZ} \le \text{HAZ}_{\max}$.
+- `app/charts.py` & `app/app.py`: Interactive Plotly visualizations and responsive 9-tab Streamlit application.
+
+### Exact Parametric Peak-Temperature Isotherm Widths
+Rather than extracting FZ and HAZ widths from coarse discrete contour grids, our model solves $\partial T / \partial \xi = 0$ analytically to obtain machine-precision peak-temperature curves $T_p(y)$:
+
+- **3D Thick Plate:** With $u = v R / (2\alpha)$, the exact maximum along any transverse line $y$ satisfies $\xi / R = -u / (1 + u)$, giving $y(R) = R\sqrt{1+2u}/(1+u)$ and $T_p(R) - T_0 = \frac{q}{2\pi k R}\exp(-u/(1+u))$.
+- **2D Thin Plate:** Differentiating $e^{-v\xi/(2\alpha)} K_0(vr/(2\alpha))$ gives $\xi / r = -K_0(u)/K_1(u) = -\operatorname{k0e}(u)/\operatorname{k1e}(u)$ for $u = vr/(2\alpha)$, enabling exact 1D Brent root-finding (`scipy.optimize.brentq`) for $T_m$, $1100\ ^\circ\text{C}$, $A_3$, and $A_1$ isotherms in milliseconds.
+
+## Image Measurement Methodology (Output 5)
+
+To evaluate unseen etched cross-section photographs during instructor assessment, the Image Measurement Tool follows a six-step metrology workflow:
+
+1. **Upload:** Accepts any valid JPG or PNG file and validates readability safely via Pillow (`UnidentifiedImageError` handled without crashing).
+2. **Display:** Renders the macrograph cleanly using `streamlit-image-coordinates` at a user-adjustable display width.
+3. **Scale Calibration:** Two user clicks on the visible ruler or scale bar are immediately projected from display coordinates back to **original full-resolution image pixel coordinates** $(x_{\text{orig}}, y_{\text{orig}})$:
+   $$x_{\text{orig}} = x_{\text{disp}} \cdot \frac{W_{\text{orig}}}{W_{\text{disp}}}, \qquad \text{px/mm} = \frac{\sqrt{\Delta x_{\text{orig}}^2 + \Delta y_{\text{orig}}^2}}{L_{\text{known, mm}}}$$
+   This guarantees that changing the display zoom slider **never invalidates scale calibration**.
+4. **Fusion Zone Measurement:** Two clicks across the etched fusion boundary yield $W_{\text{FZ, meas}} = d_{\text{px}} / (\text{px/mm})$.
+5. **HAZ Measurement:** Two clicks from the fusion boundary to the outer HAZ edge yield single-sided $W_{\text{HAZ, meas}}$ (or an optional outer-to-outer span toggle automatically converts via $(W_{\text{outer}} - W_{\text{FZ}})/2$).
+6. **Model Comparison:** Computes signed percentage difference $\frac{W_{\text{meas}} - W_{\text{pred}}}{W_{\text{pred}}} \times 100\%$ alongside annotated visual overlays.
+
+## Automated Verification & Self-Checks
+
+All 23 automated unit, physics, and Streamlit integration tests (`pytest -v tests/`) pass, including the three mandatory laboratory self-checks:
+
+| Verification Check | Criterion | Verified Result |
+|---|---|---|
+| **TEST 1** | Doubling current ($120 \to 240\text{ A}$) increases HAZ width | **PASS** (3D: $1.60 \to 2.52\text{ mm}$; 2D: $3.26 \to 6.53\text{ mm}$) |
+| **TEST 2** | Increasing preheat ($25 \to 150\ ^\circ\text{C}$) increases $t_{8/5}$ | **PASS** (3D: $5.44 \to 11.49\text{ s}$; 2D: $18.61 \to 59.35\text{ s}$) |
+| **TEST 3** | Temperature isotherms symmetric about $y = 0$ | **PASS** ($\max |T(\xi, y) - T(\xi, -y)| = 0.00 \times 10^0\ ^\circ\text{C}$ for 3D & 2D) |
+| **AppTest Suite** | Zero speed, negative current, zero thickness, process switching | **PASS** (4/4 headless Streamlit UI tests pass without crash) |

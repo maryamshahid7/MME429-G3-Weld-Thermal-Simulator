@@ -1,0 +1,299 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --wf-bg: #f4f7fb;
+  --wf-card: rgba(255, 255, 255, 0.94);
+  --wf-border: rgba(15, 23, 42, 0.12);
+  --wf-border-glow: rgba(2, 132, 199, 0.42);
+  --wf-text: #0f172a;
+  --wf-sub: #334155;
+  --wf-muted: #64748b;
+  --wf-cyan: #0284c7;
+  --wf-amber: #ea580c;
+  --wf-green: #15803d;
+}
+
+body.quarto-dark {
+  --wf-bg: #070b14;
+  --wf-card: rgba(15, 23, 42, 0.82);
+  --wf-border: rgba(56, 189, 248, 0.22);
+  --wf-border-glow: rgba(56, 189, 248, 0.55);
+  --wf-text: #f1f5f9;
+  --wf-sub: #cbd5e1;
+  --wf-muted: #94a3b8;
+  --wf-cyan: #38bdf8;
+  --wf-amber: #f97316;
+  --wf-green: #22c55e;
+  background: radial-gradient(circle at 12% 8%, rgba(56,189,248,0.12), transparent 38%),
+              radial-gradient(circle at 88% 12%, rgba(249,115,22,0.08), transparent 34%),
+              #070b14 !important;
+  color: var(--wf-text) !important;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3, h4, .navbar-brand {
+  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  letter-spacing: -0.015em;
+}
+
+code, pre {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+.navbar {
+  background: rgba(7, 11, 20, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+/* Futuristic Aerospace Hero */
+.hero-banner {
+  background: linear-gradient(135deg, #091326 0%, #102446 58%, #162e52 100%);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #f8fafc;
+  padding: 2.2rem 2.3rem;
+  border-radius: 1rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  right: -6%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(249,115,22,0.22) 0%, rgba(56,189,248,0.10) 45%, transparent 72%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 0.45rem;
+}
+.hero-banner h1 {
+  color: #f8fafc !important;
+  margin-top: 0;
+  font-size: 2.05rem;
+  font-weight: 700;
+}
+.hero-banner p {
+  color: #cbd5e1 !important;
+  font-size: 1.02rem;
+  max-width: 780px;
+}
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+}
+.hero-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #e2e8f0;
+}
+.hero-pill-amber {
+  border-color: rgba(249, 115, 22, 0.55);
+  color: #fed7aa;
+}
+
+/* Feature & Guided Lab Grid */
+.lab-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem 0;
+}
+.lab-card {
+  background: var(--wf-card);
+  border: 1px solid var(--wf-border);
+  border-top: 2px solid var(--wf-cyan);
+  border-radius: 0.85rem;
+  padding: 1.15rem 1.2rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none !important;
+  display: block;
+}
+.lab-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--wf-border-glow);
+  box-shadow: 0 12px 28px rgba(56, 189, 248, 0.16);
+}
+.lab-card-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wf-cyan);
+  margin-bottom: 0.3rem;
+}
+.lab-card h3 {
+  font-size: 1.06rem;
+  margin: 0.15rem 0 0.45rem 0;
+  color: var(--wf-text);
+}
+.lab-card p {
+  font-size: 0.88rem;
+  color: var(--wf-sub);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Interactive Weld-Zone Explorer */
+.explorer-panel {
+  background: var(--wf-card);
+  border: 1px solid var(--wf-border);
+  border-radius: 0.95rem;
+  padding: 1.25rem 1.4rem;
+  margin: 1.3rem 0 1.8rem 0;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.16);
+}
+.explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  margin: 0.85rem 0;
+}
+.zone-btn {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--wf-border);
+  background: transparent;
+  color: var(--wf-text);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.zone-btn:hover, .zone-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+}
+.zone-readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+.zone-readout-box {
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid var(--wf-border);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+}
+.zone-readout-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--wf-cyan);
+  margin-bottom: 0.3rem;
+}
+.zone-readout-txt {
+  font-size: 0.88rem;
+  color: var(--wf-sub);
+  line-height: 1.5;
+}
+
+.callout-engineering {
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-left: 4px solid #f59e0b;
+  background-color: rgba(245, 158, 11, 0.10);
+  padding: 1rem 1.2rem;
+  border-radius: 0.55rem;
+  margin: 1.2rem 0;
+}
+
+.dual-explain {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0.9rem 0 1.25rem 0;
+}
+.dual-box {
+  background: var(--wf-card);
+  border: 1px solid var(--wf-border);
+  border-radius: 0.7rem;
+  padding: 0.9rem 1.05rem;
+}
+.dual-box strong {
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--wf-cyan);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+table {
+  font-size: 0.91rem;
+}
+
+mjx-container[display="true"], .MathJax_Display, pre, .sourceCode {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+img, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+img {
+  border-radius: 0.55rem;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.18);
+}
+
+@media (max-width: 900px) {
+  main, #quarto-content, .content {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .explorer-panel {
+    padding: 0.95rem 0.9rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .zone-readout, .dual-explain {
+    grid-template-columns: 1fr;
+  }
+  .hero-banner {
+    padding: 1.5rem 1.2rem;
+  }
+  .hero-banner h1 {
+    font-size: 1.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

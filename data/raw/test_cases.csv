@@ -1,0 +1,5 @@
+case_id,image_file,process,voltage_v,current_a,speed_mm_s,thickness_mm,preheat_c,source
+PC01,data/raw/images/case_pc01_smaw_s355_oe1.jpg,SMAW,20.3,160,4.26,10.0,20,doi:10.3390/ma17092051 (Specimen OE1; EN 10025 S355 JR; Table 2 & Fig. 13c)
+PC02,data/raw/images/case_pc02_smaw_s355_os1.jpg,SMAW,19.4,160,4.36,10.0,20,doi:10.3390/ma17092051 (Specimen OS1; EN 10025 S355 JR; Table 2 & Fig. 13e)
+PC03,data/raw/images/case_pc03_gtaw_p91_tig.jpg,GTAW,12.0,110,1.67,4.0,,doi:10.1038/s41598-025-90998-x (Conventional TIG bead-on-plate; P91 ferritic steel; Table 1 & Fig. 8)
+PC04,data/raw/images/case_pc04_gtaw_a36_j2.jpg,GTAW,20.0,180,4.00,4.0,,doi:10.1016/j.heliyon.2023.e19708 (Weld Joint-2; ASTM A36 mild steel; Table 4 & Fig. 4b)

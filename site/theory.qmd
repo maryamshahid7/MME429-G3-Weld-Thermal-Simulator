@@ -1,0 +1,93 @@
+---
+title: "Theoretical Model & Governing Equations"
+subtitle: "Dual-Level Guide: Plain-English Intuition Paired with Exact Rosenthal, Adams & EN 1011-2 Equations"
+---
+
+## Net Heat Input
+
+$$H_{\text{net}} = \frac{\eta \, V \, I}{v} \quad [\text{J/mm}], \qquad Q = \frac{H_{\text{net}}}{1000} \quad [\text{kJ/mm}]$$
+
+```{=html}
+<div class="dual-explain">
+  <div class="dual-box">
+    <strong>Beginner Explanation</strong>
+    Heat input tells you how much thermal energy gets packed into every millimeter of weld. Raising voltage (V) or current (I) puts in more heat; moving the torch faster (v) spreads that heat thinner.
+  </div>
+  <div class="dual-box">
+    <strong>Technical Basis</strong>
+    Arc efficiency accounts for radiation, convection, and spatter losses: GTAW uses <em>η</em> ≈ 0.60, SMAW uses <em>η</em> ≈ 0.80, and GMAW uses <em>η</em> ≈ 0.85 (Kou, 2003). All internal calculations run in SI units (J/m).
+  </div>
+</div>
+```
+
+## Rosenthal Thick-Plate Model (3D)
+
+For a semi-infinite thick plate where heat conducts radially in three dimensions from a moving point source of net power $q = \eta V I$ (W):
+
+$$T(\xi, y, z) - T_0 = \frac{q}{2\pi k R} \exp\!\left[-\frac{v(R + \xi)}{2\alpha}\right]$$
+
+where $R = \sqrt{\xi^2 + y^2 + z^2}$ is the distance from the arc (m), $\xi = x - v t$ is the moving longitudinal coordinate (m), $T_0$ is the initial/preheat temperature (°C), $k$ is thermal conductivity (W/m·K), and $\alpha$ is thermal diffusivity (m²/s). On the top surface ($z = 0$), isotherms are strictly symmetric about the weld centreline $y = 0$.
+
+## Rosenthal Thin-Plate Model (2D)
+
+When plate thickness $g$ is small relative to thermal penetration, heat conducts purely laterally in two dimensions from a full-thickness moving line source:
+
+$$T(\xi, y) - T_0 = \frac{q}{2\pi k g} \exp\!\left(-\frac{v\xi}{2\alpha}\right) K_0\!\left(\frac{vr}{2\alpha}\right)$$
+
+where $r = \sqrt{\xi^2 + y^2}$ (m) and $K_0$ is the modified Bessel function of the second kind, order zero (`scipy.special.k0`). To avoid floating-point `inf * 0 = NaN` overflow in the far weld tail ($\xi \ll 0$), our solver evaluates the algebraically identical scaled expression:
+
+$$\exp\!\left(-\frac{v\xi}{2\alpha}\right) K_0\!\left(\frac{vr}{2\alpha}\right) = \exp\!\left(-\frac{v(r+\xi)}{2\alpha}\right) \operatorname{k0e}\!\left(\frac{vr}{2\alpha}\right)$$
+
+where $\operatorname{k0e}(u) = e^u K_0(u)$ (`scipy.special.k0e`), verified to match direct `scipy.special.k0` to within $10^{-12}\ ^\circ\text{C}$.
+
+## Peak Temperature — Adams Thin-Plate Equation
+
+For rapid two-dimensional heat flow in thin plates, Adams (1958) derived the closed-form relationship between peak temperature $T_p$ and distance $Y$ from the fusion boundary:
+
+$$\frac{1}{T_p - T_0} = \frac{4.13\,\rho C\,g\,Y}{H_{\text{net}}} + \frac{1}{T_m - T_0}$$
+
+where $\rho C$ is volumetric heat capacity (J/m³·K), $g$ is plate thickness (m), $H_{\text{net}}$ is net heat input (J/m), $T_m$ is melting temperature (°C), and $4.13 = \sqrt{2\pi e}$. Solving for $Y$ at $T_p = A_1 = 727\ ^\circ\text{C}$ yields the single-sided thin-plate HAZ width directly.
+
+## Centreline Cooling Rate
+
+Along the weld centreline ($\xi < 0, y = 0$), the magnitude of the cooling rate $|dT/dt|$ (°C/s) is:
+
+- **Thick plate (3D):**
+  $$\left|\frac{dT}{dt}\right|_{\text{3D}} = \frac{2\pi k (T - T_0)^2}{H_{\text{net}}}$$
+- **Thin plate (2D):**
+  $$\left|\frac{dT}{dt}\right|_{\text{2D}} = 2\pi k \rho C \left(\frac{g}{H_{\text{net}}}\right)^2 (T - T_0)^3$$
+
+Both expressions are dimensionally verified in SI units and reported as positive magnitudes (°C/s), typically evaluated at $T = 550\ ^\circ\text{C}$ (ferrite/pearlite transformation nose in mild steel).
+
+## Cooling Time $t_{8/5}$ (EN 1011-2, Annex D)
+
+With net heat input $Q$ in **kJ/mm**, plate thickness $d$ in **mm**, and preheat $T_0 < 500\ ^\circ\text{C}$:
+
+- **3D (Thick plate):**
+  $$t_{8/5,\text{3D}} = (6700 - 5T_0)\,Q\left(\frac{1}{500 - T_0} - \frac{1}{800 - T_0}\right)$$
+- **2D (Thin plate):**
+  $$t_{8/5,\text{2D}} = (4300 - 4.3T_0) \times 10^5 \times \frac{Q^2}{d^2}\left[\left(\frac{1}{500 - T_0}\right)^2 - \left(\frac{1}{800 - T_0}\right)^2\right]$$
+
+```{=html}
+<div class="dual-explain">
+  <div class="dual-box">
+    <strong>Beginner Explanation: Why 800 °C to 500 °C?</strong>
+    That temperature range is the "decision window" where glowing steel locks in its final hardness. Under 5 seconds cools like a blacksmith quenching a blade — very hard and crack-prone. Between 5 and 25 seconds usually yields strong, tough structural steel.
+  </div>
+  <div class="dual-box">
+    <strong>Physical AUTO Selection Criterion</strong>
+    Setting <em>t</em><sub>8/5,3D</sub> = <em>t</em><sub>8/5,2D</sub> gives the exact EN 1011-2 transition thickness <em>d</em><sub>trans</sub>. Plates with <em>d</em> ≥ <em>d</em><sub>trans</sub> select 3D; <em>d</em> &lt; <em>d</em><sub>trans</sub> select 2D. Intermediate plates (0.60 &lt; <em>τ</em> &lt; 0.90) display an explicit advisory.
+  </div>
+</div>
+```
+
+## Mild Steel HAZ Sub-Zones & Default Properties
+
+| HAZ Sub-Zone | Peak Temperature Range | Key Microstructural Feature |
+|---|---|---|
+| **Coarse-Grained HAZ (CGHAZ)** | $1100\ ^\circ\text{C} \le T_p < T_m$ | Austenite grain growth; highest hardenability & cold-cracking risk |
+| **Fine-Grained HAZ (FGHAZ)** | $A_3 \le T_p < 1100\ ^\circ\text{C}$ | Full austenitization & recrystallization; refined tough grains |
+| **Intercritical HAZ (ICHAZ)** | $A_1 \le T_p < A_3$ | Partial austenitization ($\alpha + \gamma$); potential local M–A constituents |
+| **Subcritical HAZ (SCHAZ)** | $T_p < A_1$ | Carbide spheroidization and tempering without phase transformation |
+
+Default mild-steel properties cited from **Kou (*Welding Metallurgy*, 2nd ed., 2003, Ch. 2)**: $k = 40\text{ W/m·K}$, $\rho C = 4.5\times 10^6\text{ J/m}^3\text{·K}$, $\alpha = 9\times 10^{-6}\text{ m}^2\text{/s}$, $T_m = 1510\ ^\circ\text{C}$, $A_1 = 727\ ^\circ\text{C}$, and documented $A_3 = 880\ ^\circ\text{C}$ (midpoint of 850–910 °C).

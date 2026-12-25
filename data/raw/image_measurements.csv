@@ -1,0 +1,5 @@
+case_id,calibration_ref,known_scale_mm,scale_p1_x_px,scale_p1_y_px,scale_p2_x_px,scale_p2_y_px,px_per_mm,fz_p1_x_px,fz_p1_y_px,fz_p2_x_px,fz_p2_y_px,fz_measured_mm,haz_p1_x_px,haz_p1_y_px,haz_p2_x_px,haz_p2_y_px,haz_measured_mm,notes,source
+PC01,4 mm printed scale bar,4.0,275,225,331,225,14.00,92,56,259,56,11.93,245,72,277,72,2.29,Single-pass SMAW bead-on-plate; paper Table 3 reports b=14.3 mm and uHAZ=2.4 mm,doi:10.3390/ma17092051
+PC02,4 mm printed scale bar,4.0,275,226,331,226,14.00,62,72,280,72,15.57,260,86,296,86,2.57,Single-pass SMAW bead-on-plate; paper Table 3 reports b=14.6 mm and uHAZ=3.4 mm,doi:10.3390/ma17092051
+PC03,10 mm span on physical mm ruler (10 graduations),10.0,108,65,406,65,29.80,197,85,450,85,8.49,209,140,152,140,1.91,Single-pass GTAW bead-on-plate; plate thickness check 117 px / 29.80 = 3.93 mm vs 4.0 mm nominal,doi:10.1038/s41598-025-90998-x
+PC04,4.0 mm nominal plate thickness (Table 3),4.0,25,40,25,183,35.75,44,45,250,45,5.76,70,110,18,110,1.45,Single-pass GTAW on 4 mm ASTM A36 mild steel; preheat not reported in source paper,doi:10.1016/j.heliyon.2023.e19708

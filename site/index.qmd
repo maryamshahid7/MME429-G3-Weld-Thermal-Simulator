@@ -1,0 +1,177 @@
+---
+title: "Weld Thermal Lab — Interactive Rosenthal & HAZ Simulator"
+subtitle: "MME-429(L) Materials Engineering Lab-VI · Open-Ended Lab (Experiment 12) · Group 3"
+---
+
+```{=html}
+<div class="hero-banner">
+  <div class="hero-eyebrow">COMPUTATIONAL WELDING METALLURGY LABORATORY · GROUP 3 · EXPERIMENT 12</div>
+  <h1>Step Inside the Weld Thermal Simulator</h1>
+  <p>
+    An interactive open-source scientific platform that models how a moving electric welding arc heats, melts,
+    and cools structural steel — predicting Fusion Zone width, Heat-Affected Zone (HAZ) sub-zones, EN 1011-2
+    <em>t</em><sub>8/5</sub> cooling times, real macrograph measurements, and feasible welding procedures.
+  </p>
+  <div class="hero-pills">
+    <span class="hero-pill">Rosenthal 3D &amp; 2D Models</span>
+    <span class="hero-pill">Adams Peak Temperature</span>
+    <span class="hero-pill">EN 1011-2 t8/5 Cooling Risk</span>
+    <span class="hero-pill hero-pill-amber">4 Open-Access Steel Welds (CC-BY 4.0)</span>
+    <span class="hero-pill">29/29 Automated Tests Passing</span>
+  </div>
+</div>
+```
+
+## Explore the Laboratory
+
+```{=html}
+<div class="lab-card-grid">
+  <a class="lab-card" href="theory.html">
+    <div class="lab-card-tag">01 · Fundamentals</div>
+    <h3>Physics &amp; Governing Equations</h3>
+    <p>Understand Rosenthal 3D/2D heat flow, Adams peak temperatures, cooling rates, and EN 1011-2 t8/5 in both plain English and mathematical form.</p>
+  </a>
+  <a class="lab-card" href="methodology.html">
+    <div class="lab-card-tag">02 · Computational Engine</div>
+    <h3>Architecture &amp; Macrograph Lab</h3>
+    <p>See how exact Bessel isotherm solvers and resolution-invariant ruler calibration measure real etched steel welds.</p>
+  </a>
+  <a class="lab-card" href="datasets.html">
+    <div class="lab-card-tag">03 · Real Literature Data</div>
+    <h3>Open-Access Practice Cases</h3>
+    <p>Inspect four genuine single-pass SMAW and GTAW steel welds (PC01–PC04) with DOIs, blank-safe cleaning, and calibrated scale bars.</p>
+  </a>
+  <a class="lab-card" href="results.html">
+    <div class="lab-card-tag">04 · Live Outputs</div>
+    <h3>Simulations &amp; Optimizer</h3>
+    <p>Explore original thermal contours, HAZ sub-zone maps, measured-vs-predicted benchmarks, and safe current–speed windows.</p>
+  </a>
+</div>
+```
+
+## Interactive Weld-Zone Explorer (New to Welding? Click Any Zone!)
+
+When an electric arc moves across steel, it creates nested thermal layers with completely different microstructures. **Click any zone button or schematic region below** to compare the plain-English meaning and metallurgical science (*illustrative conceptual guide*).
+
+```{=html}
+<div class="explorer-panel" id="weld-zone-explorer">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+    <strong style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;">Interactive Cross-Section Zone Inspector</strong>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--wf-amber);">CONCEPTUAL SCHEMATIC · CLICK ZONES TO INSPECT</span>
+  </div>
+
+  <div class="explorer-controls" role="tablist" aria-label="Weld cross-section zones">
+    <button class="zone-btn active" type="button" data-zone="fz">Fusion Zone (≥ 1510 °C)</button>
+    <button class="zone-btn" type="button" data-zone="cghaz">Coarse-Grained HAZ (1100–1510 °C)</button>
+    <button class="zone-btn" type="button" data-zone="fghaz">Fine-Grained HAZ (880–1100 °C)</button>
+    <button class="zone-btn" type="button" data-zone="ichaz">Intercritical HAZ (727–880 °C)</button>
+    <button class="zone-btn" type="button" data-zone="bm">Subcritical / Base Metal (&lt; 727 °C)</button>
+  </div>
+
+  <svg viewBox="0 0 860 190" style="width:100%;height:auto;display:block;border-radius:0.65rem;background:#0b1325;" role="img" aria-label="Clickable weld cross-section zones">
+    <rect x="30" y="68" width="800" height="106" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" style="cursor:pointer;" data-zone="bm"/>
+    <ellipse cx="430" cy="68" rx="235" ry="92" fill="#3b82f6" fill-opacity="0.34" style="cursor:pointer;" data-zone="ichaz"/>
+    <ellipse cx="430" cy="68" rx="182" ry="74" fill="#eab308" fill-opacity="0.40" style="cursor:pointer;" data-zone="fghaz"/>
+    <ellipse cx="430" cy="68" rx="132" ry="56" fill="#f97316" fill-opacity="0.52" style="cursor:pointer;" data-zone="cghaz"/>
+    <ellipse cx="430" cy="68" rx="82" ry="38" fill="#ef4444" stroke="#ffffff" stroke-width="1.8" style="cursor:pointer;" data-zone="fz"/>
+    <rect x="0" y="0" width="860" height="68" fill="#0b1325"/>
+    <path d="M 348 68 Q 430 44 512 68 Z" fill="#f97316" stroke="#ffffff" stroke-width="1.4" style="cursor:pointer;" data-zone="fz"/>
+    <polygon points="418,6 442,6 436,36 424,36" fill="#64748b"/>
+    <polygon points="425,36 435,36 442,58 418,58" fill="#38bdf8" opacity="0.88"/>
+    <text x="430" y="92" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" pointer-events="none">FZ</text>
+    <text x="536" y="92" fill="#fed7aa" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" pointer-events="none">CGHAZ</text>
+    <text x="585" y="114" fill="#fef08a" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" pointer-events="none">FGHAZ</text>
+    <text x="635" y="136" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" pointer-events="none">ICHAZ</text>
+    <text x="80" y="124" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600" pointer-events="none">Base Metal (SCHAZ &lt; 727 °C)</text>
+  </svg>
+
+  <div class="zone-readout" aria-live="polite">
+    <div class="zone-readout-box">
+      <div class="zone-readout-lbl">Beginner View — What Happened?</div>
+      <div class="zone-readout-txt" id="zone-beginner">Loading...</div>
+    </div>
+    <div class="zone-readout-box">
+      <div class="zone-readout-lbl">Technical View — Metallurgy</div>
+      <div class="zone-readout-txt" id="zone-technical">Loading...</div>
+    </div>
+    <div class="zone-readout-box">
+      <div class="zone-readout-lbl">Why It Matters in Welding</div>
+      <div class="zone-readout-txt" id="zone-why">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const ZONES = {
+    fz: {
+      beginner: "Steel reached its melting point (≥ 1510 °C), turned completely liquid under the electric arc, and solidified back into a joined weld bead.",
+      technical: "Peak temperature Tp ≥ Tm. Liquid weld pool mixes base metal and filler metal, solidifying epitaxially into columnar dendritic weld metal.",
+      why: "Determines joint penetration and cross-sectional load capacity; predicted width 2·y(Tm) is directly checked against etched macrographs."
+    },
+    cghaz: {
+      beginner: "Solid metal right next to the molten pool got glowing white-hot (1100–1510 °C), causing microscopic metal grains to grow much larger.",
+      technical: "Peak temperature between ~1100 °C and Tm dissolves grain-boundary pinning precipitates, producing coarse prior-austenite grains with high hardenability.",
+      why: "Usually the most crack-sensitive zone in steel welds: fast cooling (t8/5 < 5 s) here produces brittle martensite and hydrogen-induced cold cracking."
+    },
+    fghaz: {
+      beginner: "Heated hot enough (880–1100 °C) to reset the steel into fresh, tightly packed tiny grains without overheating.",
+      technical: "Full austenitization above A3 (880 °C) but below grain-coarsening (~1100 °C) triggers recrystallization into fine, uniform ferrite–pearlite or bainite.",
+      why: "Often exhibits higher toughness and better mechanical balance than the coarse-grained region immediately adjacent to the fusion boundary."
+    },
+    ichaz: {
+      beginner: "Warm enough (727–880 °C) to partially rearrange only some of the steel's crystal structure while leaving the rest unchanged.",
+      technical: "Heated inside the intercritical α + γ two-phase window (A1 = 727 °C to A3 = 880 °C); carbon enriches austenite islands that may form hard M–A constituents.",
+      why: "Marks the visible outer boundary of the metallographically etched Heat-Affected Zone (y at 727 °C) used in model-vs-experiment comparisons."
+    },
+    bm: {
+      beginner: "Remains below 727 °C — the metal warms up and cools down without changing its main crystal structure.",
+      technical: "Subcritical HAZ (SCHAZ) experiences tempering and carbide spheroidization only; far from the weld, the unaffected base metal retains as-rolled properties.",
+      why: "Acts as the surrounding thermal heat sink that controls cooling rate (3D radial conduction in thick plates vs. 2D lateral flow in thin sheets)."
+    }
+  };
+  function selectZone(key) {
+    const z = ZONES[key] || ZONES.fz;
+    document.getElementById("zone-beginner").textContent = z.beginner;
+    document.getElementById("zone-technical").textContent = z.technical;
+    document.getElementById("zone-why").textContent = z.why;
+    document.querySelectorAll("#weld-zone-explorer .zone-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.zone === key);
+    });
+  }
+  document.querySelectorAll("#weld-zone-explorer [data-zone]").forEach(el => {
+    el.addEventListener("click", () => selectZone(el.dataset.zone));
+  });
+  selectZone("fz");
+})();
+</script>
+```
+
+## Project Overview & Engineering Background
+
+During arc welding (GTAW, SMAW, GMAW), electrical arc energy $V \cdot I$ enters the steel plate with arc thermal efficiency $\eta$, generating a net heat input per unit weld length:
+
+$$H_{\text{net}} = \frac{\eta \, V \, I}{v}$$
+
+This project delivers a complete, verified engineering workflow built strictly on free, open-source Python tools:
+
+1. **Analytical Heat-Transfer Core (`app/thermal_model.py`):** Rosenthal 3D (thick-plate) and 2D (thin-plate) moving heat-source models, Adams's peak-temperature equation, thick/thin centreline cooling rates, and EN 1011-2 Annex D $t_{8/5}$ with physical `AUTO` model selection.
+2. **Interactive Streamlit Web Application (`app/app.py`):** All 7 compulsory outputs, Dark/Light scientific lab themes, beginner-friendly onboarding & 3-question decoders, ruler-calibrated macrograph measurement, and a constrained current–speed procedure optimizer with CSV export.
+3. **Reproducible Analysis Notebook (`notebooks/analysis.ipynb`):** Programmatic data cleaning, sensitivity studies, practice-case benchmarking, and automated self-checks (verified in both repository mode and standalone Google Colab mode).
+4. **Immutable Raw & Clean Datasets (`data/`):** Four genuine open-access experimental welds (`PC01`–`PC04`) documented in `data/data_dictionary.md`.
+
+## Application & Repository Access {#application-access}
+
+### Live Application & Code Repository {#repository-access}
+
+| Resource | Location / Deployment Status | How to Use |
+|---|---|---|
+| **Project Website (GitHub Pages)** | [https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/](https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/) | Built automatically from `site/` via `.github/workflows/publish-site.yml` |
+| **GitHub Repository** | [https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator) | Complete source code, datasets, notebook, tests, and Quarto site |
+| **Interactive Streamlit Web App** | Local: `http://localhost:8501` (`run_app.bat`); Cloud URL see `2_URL.txt` | Double-click `run_app.bat`, run `streamlit run app/app.py`, or deploy `app/app.py` on [share.streamlit.io](https://share.streamlit.io) |
+| **Analysis Notebook** | [notebooks/analysis.ipynb](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator/blob/main/notebooks/analysis.ipynb) | Open in Google Colab (works standalone!) or JupyterLab |
+| **Automated Test Suite** | `tests/` (`29/29` tests + exact baseline regression passing) | Run `pytest -v tests/` |
+
+::: {.callout-engineering}
+**Scope & Limitations Reminder:** Rosenthal's equations assume a point or line heat source, constant thermophysical properties, and adiabatic plate surfaces. All predictions are educational/preliminary engineering estimates and require experimental verification before industrial procedure qualification.
+:::

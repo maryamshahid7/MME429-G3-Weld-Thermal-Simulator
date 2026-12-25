@@ -1,0 +1,64 @@
+---
+title: "Results, Validation & Procedure Optimization"
+subtitle: "Original Group-Generated Thermal Simulations, Practice-Case Benchmarks, and Safe Operating Windows"
+---
+
+All figures and tables on this page are generated directly by `notebooks/analysis.ipynb` from the verified Rosenthal and EN 1011-2 equations — zero altered scales, zero synthetic experimental measurements.
+
+## 1. Temperature Distribution: Thick-Plate (3D) vs. Thin-Plate (2D)
+
+![Rosenthal 3D vs 2D temperature contour maps](figures/fig1_temperature_contours_3d_vs_2d.png){fig-alt="Side-by-side 2D temperature contour maps comparing Rosenthal thick-plate 3D and thin-plate 2D models"}
+
+```{=html}
+<div class="dual-explain">
+  <div class="dual-box">
+    <strong>What This Shows (Beginner View)</strong>
+    The exact same welding torch (12 V, 120 A, 2 mm/s) leaves a much longer, wider hot trail on a thin 4 mm sheet (right) than on a thick 12 mm plate (left) because thick steel pulls heat downward into the bulk metal.
+  </div>
+  <div class="dual-box">
+    <strong>Engineering Interpretation</strong>
+    At <em>H</em><sub>net</sub> = 0.432 kJ/mm, switching from 3D (12 mm) to 2D (4 mm) expands the predicted Fusion Zone (1510 °C white contour) and widens the single-sided HAZ (727 °C cyan contour) substantially.
+  </div>
+</div>
+```
+
+## 2. HAZ Sub-Zones & Adams Peak-Temperature Profile
+
+![HAZ sub-zone map and Adams peak temperature comparison](figures/fig2_haz_subzones_adams.png){fig-alt="Transverse peak temperature profile showing CGHAZ, FGHAZ, ICHAZ, and SCHAZ bands alongside Adams 2D curve"}
+
+For the 4 mm GTAW thin-plate case, the exact Rosenthal 2D peak-temperature curve and Adams's closed-form thin-plate equation agree closely across the entire HAZ, partitioning the heat-affected region into CGHAZ ($1100\text{–}1510\ ^\circ\text{C}$), FGHAZ ($880\text{–}1100\ ^\circ\text{C}$), ICHAZ ($727\text{–}880\ ^\circ\text{C}$), and SCHAZ ($< 727\ ^\circ\text{C}$).
+
+## 3. Weld Thermal Cycles
+
+![Thermal cycles at multiple transverse distances](figures/fig3_thermal_cycles.png){fig-alt="Temperature versus time curves at four distances from the weld centreline"}
+
+Points closer to the fusion boundary experience sharper heating rates, higher peak temperatures, and longer dwell times above $A_3$, while points beyond the $727\ ^\circ\text{C}$ isotherm remain subcritical.
+
+## 4. Preheat Effects on $t_{8/5}$ and Cooling Rate
+
+![Effect of preheat on t8/5 and cooling rate](figures/fig4_preheat_t85_cooling.png){fig-alt="Dual plot showing EN 1011-2 t8/5 increasing and cooling rate decreasing with preheat temperature"}
+
+Raising preheat temperature $T_0$ reduces the driving temperature difference $(T - T_0)$, lowering the cooling rate $|dT/dt|$ and increasing $t_{8/5}$ smoothly across both 3D and 2D regimes. Moving $t_{8/5}$ out of the rapid-cooling zone ($< 5\text{ s}$) mitigates martensite formation and hydrogen-induced cold cracking in hardenable structural steels.
+
+## 5. Practice-Case Comparison (Measured vs. Predicted)
+
+![Practice cases measured vs predicted widths](figures/fig5_practice_cases_comparison.png){fig-alt="Grouped bar charts comparing macrograph-measured and Rosenthal-predicted FZ and HAZ widths across PC01 to PC04"}
+
+| Case | Process | $Q$ (kJ/mm) | Model | FZ Meas (mm) | FZ Pred (mm) | HAZ Meas (mm) | HAZ Pred (mm) | HAZ Diff (%) | $t_{8/5}$ (s) |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| **PC01** | SMAW | 0.610 | 2D | 11.93 | 2.65 | 2.29 | 2.68 | −14.6% | 4.23 |
+| **PC02** | SMAW | 0.570 | 2D | 15.57 | 2.39 | 2.57 | 2.50 | +2.8% | 3.69 |
+| **PC03** | GTAW | 0.474 | 2D | 8.49 | 4.02 | 1.91 | 5.18 | −63.1% | 16.31 |
+| **PC04** | GTAW | 0.540 | 2D | 5.76 | 8.42 | 1.45 | 5.82 | −75.1% | 21.14 |
+
+**Honest Scientific Findings:**
+- On the 10 mm S355 JR SMAW plates (`PC01`, `PC02`), predicted HAZ widths agree within **−14.6% and +2.8%** of calibrated macrograph measurements, whereas measured bead widths (11.9–15.6 mm) exceed the idealized point/line-source fusion zone (2.4–2.7 mm) because coated stick electrodes deposit a wide, shallow filler bead via a distributed arc.
+- On the 4 mm thin-plate GTAW specimens (`PC03`, `PC04`), idealized 2D Rosenthal overpredicts HAZ width (5.2–5.8 mm vs. 1.5–1.9 mm measured) because the analytical 2D model neglects top/bottom convective–radiative heat losses, fixture clamping heat sinks, temperature-dependent $k(T)$, and (for P91 in `PC03`) alloy-specific $Ac_1 \approx 820\ ^\circ\text{C}$.
+
+## 6. Sensitivity Analysis & Procedure Optimizer
+
+![Sensitivity to arc efficiency and thermal conductivity](figures/fig6_sensitivity_eta_k.png){fig-alt="Sensitivity curves of HAZ width and t8/5 versus arc efficiency and thermal conductivity"}
+
+![Procedure optimizer feasible current-speed window](figures/fig7_optimizer_feasible_window.png){fig-alt="Current versus travel speed feasible window satisfying t8/5 and maximum HAZ constraints"}
+
+The Procedure Optimizer identifies the green feasible window in $(I, v)$ space satisfying both a target cooling window ($t_{8/5} = 10 \pm 2.5\text{ s}$) and a maximum allowable HAZ width ($\le 3.8\text{ mm}$), exporting top ranked parameter candidates to CSV for experimental weld-trial qualification.

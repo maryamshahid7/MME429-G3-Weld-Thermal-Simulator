@@ -1,0 +1,5 @@
+case_id,heat_input_kj_mm,model,fz_measured_mm,fz_predicted_mm,haz_measured_mm,haz_predicted_mm,difference_percent,t85_s
+PC01,0.61,2D,11.93,2.65,2.29,2.68,-14.6,4.23
+PC02,0.57,2D,15.57,2.39,2.57,2.5,2.8,3.69
+PC03,0.474,2D,8.49,4.02,1.91,5.18,-63.1,16.31
+PC04,0.54,2D,5.76,8.42,1.45,5.82,-75.1,21.14

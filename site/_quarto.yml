@@ -1,0 +1,43 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Weld Thermal Lab · Group 3"
+  description: "MME-429(L) Materials Engineering Lab-VI Open-Ended Lab (Experiment 12): Futuristic Interactive Rosenthal Heat-Flow Model, HAZ Sub-Zone Prediction, Image Metrology & Welding Procedure Optimization."
+  navbar:
+    background: dark
+    left:
+      - href: index.qmd
+        text: Lab Home
+      - href: theory.qmd
+        text: Physics & Equations
+      - href: methodology.qmd
+        text: Architecture & Image Lab
+      - href: datasets.qmd
+        text: Real Weld Data
+      - href: results.qmd
+        text: Results & Optimizer
+      - href: limitations.qmd
+        text: Limits & Sources
+    right:
+      - text: "Launch Simulator"
+        href: index.qmd#application-access
+      - icon: github
+        text: "Repository"
+        href: https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator
+  page-footer:
+    left: "MME-429(L) Materials Engineering Lab-VI · Group 3 (Experiment 12) · Computational Welding Laboratory"
+    right: "Built with Quarto · Original simulations & CC-BY 4.0 attributed macrographs"
+
+format:
+  html:
+    theme:
+      dark: darkly
+      light: cosmo
+    respect-user-color-scheme: false
+    css: styles.css
+    toc: true
+    number-sections: true
+    html-math-method: mathjax
+    smooth-scroll: true

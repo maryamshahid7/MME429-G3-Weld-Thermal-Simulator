@@ -1,0 +1,5 @@
+material,k_w_mk,rho_c_j_m3k,alpha_m2_s,t_melt_c,a1_c,a3_c,source
+Mild Steel (Default — Kou 2003),40.0,4500000.0,9e-06,1510.0,727.0,880.0,"S. Kou, Welding Metallurgy, 2nd ed., Wiley, 2003, Ch. 2 (MME-429(L) Manual Default)"
+Structural Steel S355 / ASTM A36,41.0,4500000.0,9.1e-06,1510.0,727.0,865.0,"S. Kou (2003), Ch. 2; EN 10025-2 / ASTM A36 typical low-carbon structural steel"
+Cr-Mo Ferritic Steel (P91 Reference),28.0,4600000.0,6.1e-06,1500.0,820.0,910.0,ASM Handbook Vol. 6 / ASME BPVC Sec. II-D (9Cr-1Mo ferritic steel at ~500 °C)
+Austenitic Stainless Steel 304 (Reference),20.0,4200000.0,4.8e-06,1450.0,727.0,880.0,"S. Kou, Welding Metallurgy, 2nd ed., Wiley, 2003, Ch. 2 (thermal properties only)"

@@ -1,0 +1,35 @@
+---
+title: "Datasets & Open-Access Practice Cases"
+subtitle: "Immutable Raw Literature Data, Programmatic Cleaning, and Attributed Cross-Section Macrographs"
+---
+
+## Data Governance & Reproducibility
+
+Following the MME-429(L) data standards:
+
+- **Immutable raw data:** `data/raw/test_cases.csv`, `data/raw/image_measurements.csv`, and open-access macrographs in `data/raw/images/` are never edited manually.
+- **Notebook-only cleaning:** `data/clean/materials.csv` and `data/clean/results.csv` are generated exclusively by executing `notebooks/analysis.ipynb`.
+- **Transparent missing values:** Unreported preheat temperatures (`PC03`, `PC04`) are left **blank** in `data/raw/test_cases.csv` (never filled with `0`) and flagged explicitly during analysis at an assumed 25 °C ambient laboratory temperature.
+- **Full variable documentation:** Every column's meaning, unit, data type, and source is documented in `data/data_dictionary.md`.
+
+## Open-Access Experimental Practice Cases
+
+Four genuine single-pass arc-welding cases were curated from three independent open-access (CC-BY 4.0) peer-reviewed journals covering both **SMAW** ($\eta = 0.80$) and **GTAW** ($\eta = 0.60$):
+
+| Case ID | Process | Base Steel | $V$ (V) | $I$ (A) | $v$ (mm/s) | $d$ (mm) | $T_0$ (°C) | Calibration Reference | Source DOI (CC-BY 4.0) |
+|---|---|---|---:|---:|---:|---:|---:|---|---|
+| **PC01** | SMAW | EN 10025 S355 JR | 20.3 | 160 | 4.26 | 10.0 | 20 | 4 mm printed scale bar | [10.3390/ma17092051](https://doi.org/10.3390/ma17092051) (OE1, Fig. 13c) |
+| **PC02** | SMAW | EN 10025 S355 JR | 19.4 | 160 | 4.36 | 10.0 | 20 | 4 mm printed scale bar | [10.3390/ma17092051](https://doi.org/10.3390/ma17092051) (OS1, Fig. 13e) |
+| **PC03** | GTAW | P91 Ferritic Steel | 12.0 | 110 | 1.67 | 4.0 | *Blank* (25°C assumed) | Physical 1 mm steel ruler | [10.1038/s41598-025-90998-x](https://doi.org/10.1038/s41598-025-90998-x) (TIG, Fig. 8) |
+| **PC04** | GTAW | ASTM A36 Mild Steel | 20.0 | 180 | 4.00 | 4.0 | *Blank* (25°C assumed) | 4.0 mm nominal plate thickness | [10.1016/j.heliyon.2023.e19708](https://doi.org/10.1016/j.heliyon.2023.e19708) (Joint-2, Fig. 4b) |
+
+## Default Material Property Table (`data/clean/materials.csv`)
+
+| Material | $k$ (W/m·K) | $\rho C$ (J/m³·K) | $\alpha$ (m²/s) | $T_m$ (°C) | $A_1$ (°C) | $A_3$ (°C) | Source |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Mild Steel (Default — Kou 2003) | 40.0 | $4.5 \times 10^6$ | $9.0 \times 10^{-6}$ | 1510 | 727 | 880 | Kou (2003), Ch. 2 |
+| Structural Steel S355 / ASTM A36 | 41.0 | $4.5 \times 10^6$ | $9.1 \times 10^{-6}$ | 1510 | 727 | 865 | Kou (2003) / EN 10025-2 |
+| Cr–Mo Ferritic Steel (P91 Ref.) | 28.0 | $4.6 \times 10^6$ | $6.1 \times 10^{-6}$ | 1500 | 820 | 910 | ASM Handbook Vol. 6 |
+| Austenitic Stainless Steel 304 | 20.0 | $4.2 \times 10^6$ | $4.8 \times 10^{-6}$ | 1450 | 727 | 880 | Kou (2003), Ch. 2 |
+
+*All macrograph images stored in `data/raw/images/` are reproduced solely from CC-BY 4.0 open-access articles with full author and DOI attribution; no copyrighted textbook or paywalled figures are included.*

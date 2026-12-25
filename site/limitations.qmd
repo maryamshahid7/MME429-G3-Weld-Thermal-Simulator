@@ -1,0 +1,27 @@
+---
+title: "Limitations & References"
+subtitle: "Physical Boundaries of the Rosenthal Model and Complete Literature Citations"
+---
+
+## Physical & Engineering Limitations
+
+Users and evaluators must interpret all simulator outputs within the physical validity limits of analytical heat-transfer theory:
+
+1. **Point / Line Heat Source Singularity:** Rosenthal models collapse the finite arc plasma into a mathematical point (3D) or line (2D), yielding $T \to \infty$ as $R \to 0$. Predictions inside and immediately adjacent to the molten pool are therefore least accurate, especially for wide-bead processes (SMAW/GMAW) with filler addition and Marangoni fluid flow.
+2. **Constant Thermophysical Properties:** Thermal conductivity $k$ and volumetric heat capacity $\rho C$ vary strongly with temperature in ferritic steels (including the ferromagnetic Curie transition near 768 °C), whereas the analytical equations use constant average values.
+3. **Neglected Latent Heat:** Latent heats of fusion ($\Delta H_f$) and solid-state austenite transformation are omitted.
+4. **Adiabatic Plate Surfaces & Infinite Lateral Extent:** Surface radiation, shielding-gas convection, and fixture clamping heat extraction are neglected; on thin sheets (`PC03`, `PC04`), this causes 2D Rosenthal to overpredict HAZ widths.
+5. **Intermediate Plate Thickness (2.5D Regime):** When Kou's relative thickness lies in $0.60 < \tau < 0.90$, heat flow transitions between 2D and 3D; users should inspect both predictions.
+6. **Image Metrology Uncertainty:** Macrograph measurements depend on etchant contrast, visual boundary identification (FZ vs. CGHAZ vs. ICHAZ), optical parallax, and scale-bar pixel resolution.
+7. **Procedure Optimizer Qualification Disclaimer:** Recommended $(I, v)$ sets are model-based estimates only and must **never** replace formal Welding Procedure Qualification Records (WPQR / ASME IX / ISO 15614).
+
+## References
+
+1. D. Rosenthal, *"The theory of moving sources of heat and its application to metal treatments,"* **Trans. ASME**, 68, 849–866, 1946.
+2. S. Kou, ***Welding Metallurgy***, 2nd ed., John Wiley & Sons, Hoboken, NJ, 2003, Chapter 2.
+3. K. E. Easterling, ***Introduction to the Physical Metallurgy of Welding***, 2nd ed., Butterworth-Heinemann, Oxford, 1992.
+4. C. M. Adams, *"Cooling rates and peak temperatures in fusion welding,"* **Welding Journal**, 37(5), 210s–215s, 1958.
+5. **EN 1011-2**, *Welding — Recommendations for welding of metallic materials — Part 2: Arc welding of ferritic steels*, Annex D.
+6. J. Kovač et al., *"Comparison of the Mechanical Properties of Hardfacings Made by Standard Coated Stick Electrodes and a Newly Developed Rectangular Stick Electrode,"* **Materials**, 17(9), 2051, 2024. DOI: [10.3390/ma17092051](https://doi.org/10.3390/ma17092051) (Open Access, CC-BY 4.0).
+7. R. Kumar et al., *"FEM based thermal and mechanical analysis of comparative study of TIG and A-TIG welding on P91 steel,"* **Scientific Reports**, 2025. DOI: [10.1038/s41598-025-90998-x](https://doi.org/10.1038/s41598-025-90998-x) (Open Access, CC-BY 4.0).
+8. S. K. S. et al., *"Influence of heat input on the mechanical characteristics, corrosion and microstructure of ASTM A36 steel welded by GTAW technique,"* **Heliyon**, 9, e19708, 2023. DOI: [10.1016/j.heliyon.2023.e19708](https://doi.org/10.1016/j.heliyon.2023.e19708) (Open Access, CC-BY 4.0).
