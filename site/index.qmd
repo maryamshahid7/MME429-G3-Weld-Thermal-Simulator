@@ -13,11 +13,11 @@ subtitle: "MME-429(L) Materials Engineering Lab-VI · Open-Ended Lab (Experiment
     <em>t</em><sub>8/5</sub> cooling times, real macrograph measurements, and feasible welding procedures.
   </p>
   <div class="hero-pills">
+    <a class="hero-pill" href="simulator/index.html" style="background:linear-gradient(135deg,#0284c7,#2563eb);border-color:transparent;color:#ffffff;font-weight:700;text-decoration:none;">&#9654; Launch Live Operating Simulator</a>
     <span class="hero-pill">Rosenthal 3D &amp; 2D Models</span>
     <span class="hero-pill">Adams Peak Temperature</span>
     <span class="hero-pill">EN 1011-2 t8/5 Cooling Risk</span>
     <span class="hero-pill hero-pill-amber">4 Open-Access Steel Welds (CC-BY 4.0)</span>
-    <span class="hero-pill">29/29 Automated Tests Passing</span>
   </div>
 </div>
 ```
@@ -166,9 +166,9 @@ This project delivers a complete, verified engineering workflow built strictly o
 
 | Resource | Location / Deployment Status | How to Use |
 |---|---|---|
+| **Live Operating Simulator (Web App)** | [https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/simulator/](https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/simulator/) | Opens instantly in any browser (zero login, zero installation) — all 7 outputs, macrograph measurement &amp; CSV optimizer |
 | **Project Website (GitHub Pages)** | [https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/](https://maryamshahid7.github.io/MME429-G3-Weld-Thermal-Simulator/) | Built automatically from `site/` via `.github/workflows/publish-site.yml` |
-| **GitHub Repository** | [https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator) | Complete source code, datasets, notebook, tests, and Quarto site |
-| **Interactive Streamlit Web App** | Local: `http://localhost:8501` (`run_app.bat`); Cloud URL see `2_URL.txt` | Double-click `run_app.bat`, run `streamlit run app/app.py`, or deploy `app/app.py` on [share.streamlit.io](https://share.streamlit.io) |
+| **GitHub Repository** | [https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator) | Complete Python Streamlit source (`app/app.py`), datasets, notebook, tests, and Quarto site |
 | **Analysis Notebook** | [notebooks/analysis.ipynb](https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator/blob/main/notebooks/analysis.ipynb) | Open in Google Colab (works standalone!) or JupyterLab |
 | **Automated Test Suite** | `tests/` (`29/29` tests + exact baseline regression passing) | Run `pytest -v tests/` |
 

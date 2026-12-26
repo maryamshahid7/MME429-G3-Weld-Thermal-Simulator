@@ -1,6 +1,11 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - "*.qmd"
+    - "!simulator/**"
+  resources:
+    - "simulator/**"
 
 website:
   title: "Weld Thermal Lab · Group 3"
@@ -21,8 +26,8 @@ website:
       - href: limitations.qmd
         text: Limits & Sources
     right:
-      - text: "Launch Simulator"
-        href: index.qmd#application-access
+      - text: "Launch Live Simulator"
+        href: simulator/index.html
       - icon: github
         text: "Repository"
         href: https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator

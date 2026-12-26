@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weld Thermal Lab — Interactive Rosenthal &amp; HAZ Simulator (Group 3)</title>
+  <meta name="description" content="MME-429(L) Group 3 interactive Weld Thermal Simulator: Rosenthal 3D/2D temperature fields, HAZ sub-zones, Adams equation, EN 1011-2 t8/5, macrograph measurement, and welding procedure optimizer." />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <!-- Futuristic Command Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-eyebrow">MME-429(L) MATERIALS ENGINEERING LAB-VI · GROUP 3 · LIVE BROWSER SIMULATOR</div>
+        <h1 class="brand-title">Weld Thermal Simulator — Rosenthal Heat-Flow &amp; HAZ Lab</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-theme" class="hdr-btn" type="button" title="Toggle Dark Lab / Light Lab theme">Light Lab</button>
+        <button id="btn-beginner" class="hdr-btn active" type="button" title="Show or hide beginner-friendly explanations">Beginner Guide: ON</button>
+        <a class="hdr-btn" href="../index.html">Project Docs</a>
+        <a class="hdr-btn" href="https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="telemetry-bar" id="telemetry-bar">
+      <span class="tele-pill"><span class="pulse-dot"></span> ENGINE LIVE (CLIENT-SIDE)</span>
+      <span class="tele-pill" id="tele-process">PROCESS: GTAW (η = 0.60)</span>
+      <span class="tele-pill accent" id="tele-hnet">Hnet = 0.432 kJ/mm</span>
+      <span class="tele-pill" id="tele-model">MODEL: Thick Plate (3D)</span>
+      <span class="tele-pill warn" id="tele-t85">t8/5 = 2.31 s · RISK: HIGH</span>
+    </div>
+  </header>
+
+  <!-- Sticky Numbered Explorer Bar -->
+  <nav class="step-nav-wrap" aria-label="Simulator sections">
+    <div class="step-nav" id="step-nav" role="tablist">
+      <button class="nav-tab active" data-tab="tab-overview" role="tab" aria-selected="true"><span class="nav-num">1</span> Dashboard &amp; Lab</button>
+      <button class="nav-tab" data-tab="tab-heatmap" role="tab" aria-selected="false"><span class="nav-num">2</span> Heat Map</button>
+      <button class="nav-tab" data-tab="tab-cycles" role="tab" aria-selected="false"><span class="nav-num">3</span> Thermal Cycles</button>
+      <button class="nav-tab" data-tab="tab-haz" role="tab" aria-selected="false"><span class="nav-num">4</span> HAZ Sub-Zones</button>
+      <button class="nav-tab" data-tab="tab-macro" role="tab" aria-selected="false"><span class="nav-num">5</span> Macrograph Lab</button>
+      <button class="nav-tab" data-tab="tab-cooling" role="tab" aria-selected="false"><span class="nav-num">6</span> t8/5 &amp; Preheat</button>
+      <button class="nav-tab" data-tab="tab-optimizer" role="tab" aria-selected="false"><span class="nav-num">7</span> Optimizer</button>
+      <button class="nav-tab" data-tab="tab-cases" role="tab" aria-selected="false"><span class="nav-num">8</span> Cases &amp; Checks</button>
+      <button class="nav-tab" data-tab="tab-limits" role="tab" aria-selected="false"><span class="nav-num">9</span> Limits &amp; Refs</button>
+    </div>
+  </nav>
+
+  <!-- Main 2-Column Laboratory Layout -->
+  <div class="lab-shell">
+    <!-- Left Welding Control Console -->
+    <aside class="control-panel" aria-label="Welding parameter controls">
+      <div class="panel-hdr">
+        <h2>Welding Console</h2>
+        <span class="mono" style="font-size:0.72rem;color:var(--cyan);">LIVE INPUTS</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="sel-preset">Quick Parameter Preset</label>
+        <select id="sel-preset" class="field-select">
+          <option value="default_gtaw">Manual Default — GTAW (12 V, 120 A, 2 mm/s, 10 mm)</option>
+          <option value="smaw_thick">Thick Plate + Preheat — SMAW (24 V, 150 A, 3 mm/s, 16 mm, 100 °C)</option>
+          <option value="gtaw_thin">Thin Sheet 2D — GTAW (11 V, 140 A, 3 mm/s, 3 mm)</option>
+          <option value="PC01">Practice Case PC01 — SMAW S355 (20.3 V, 160 A, 4.26 mm/s, 10 mm)</option>
+          <option value="PC02">Practice Case PC02 — SMAW S355 (19.4 V, 160 A, 4.36 mm/s, 10 mm)</option>
+          <option value="PC03">Practice Case PC03 — GTAW P91 (12.0 V, 110 A, 1.67 mm/s, 4 mm)</option>
+          <option value="PC04">Practice Case PC04 — GTAW A36 (20.0 V, 180 A, 4.00 mm/s, 4 mm)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inp-process">
+          <span>Welding Process</span>
+          <span class="field-unit" id="lbl-eta">η = 0.60</span>
+        </label>
+        <select id="inp-process" class="field-select">
+          <option value="GTAW" selected>GTAW (TIG) — η = 0.60</option>
+          <option value="SMAW">SMAW (Stick) — η = 0.80</option>
+          <option value="GMAW">GMAW (MIG/MAG) — η = 0.85</option>
+          <option value="SAW">SAW (Submerged Arc) — η = 0.95</option>
+        </select>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-eta-override" />
+          <span>Override arc efficiency η manually</span>
+        </label>
+        <div id="eta-override-wrap" style="display:none;margin-top:0.35rem;">
+          <input type="number" id="inp-eta-custom" class="field-input" value="0.60" step="0.05" min="0.05" max="1.00" />
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="inp-voltage"><span>Voltage</span><span class="field-unit">V</span></label>
+          <input type="number" id="inp-voltage" class="field-input" value="12.0" step="0.5" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inp-current"><span>Current</span><span class="field-unit">A</span></label>
+          <input type="number" id="inp-current" class="field-input" value="120.0" step="5.0" />
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="inp-speed"><span>Travel Speed</span><span class="field-unit">mm/s</span></label>
+          <input type="number" id="inp-speed" class="field-input" value="2.00" step="0.1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inp-thickness"><span>Thickness (d)</span><span class="field-unit">mm</span></label>
+          <input type="number" id="inp-thickness" class="field-input" value="10.0" step="0.5" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inp-preheat"><span>Preheat Temperature (T0)</span><span class="field-unit">°C</span></label>
+        <input type="number" id="inp-preheat" class="field-input" value="25.0" step="5.0" />
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Thermal Model</span><span class="field-unit" id="lbl-model-resolved">AUTO → 3D</span></div>
+        <div class="radio-row" id="model-radio-group" role="radiogroup" aria-label="Thermal model">
+          <button type="button" class="radio-pill active" data-model="AUTO">AUTO</button>
+          <button type="button" class="radio-pill" data-model="THICK">3D Thick</button>
+          <button type="button" class="radio-pill" data-model="THIN">2D Thin</button>
+        </div>
+        <div class="small-note" id="model-mode-note">AUTO compares plate thickness d against EN 1011-2 d_trans.</div>
+      </div>
+
+      <!-- Editable Material Properties Drawer -->
+      <details class="drawer">
+        <summary>Material Properties (Kou, 2003 Defaults)</summary>
+        <div class="drawer-body">
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mat-k"><span>k</span><span class="field-unit">W/m·K</span></label>
+              <input type="number" id="mat-k" class="field-input" value="40.0" step="1.0" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mat-rhoc"><span>ρC (×10⁶)</span><span class="field-unit">J/m³·K</span></label>
+              <input type="number" id="mat-rhoc" class="field-input" value="4.50" step="0.1" />
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mat-alpha"><span>α (×10⁻⁶)</span><span class="field-unit">m²/s</span></label>
+              <input type="number" id="mat-alpha" class="field-input" value="9.00" step="0.5" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mat-tm"><span>Tm</span><span class="field-unit">°C</span></label>
+              <input type="number" id="mat-tm" class="field-input" value="1510" step="10" />
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mat-a1"><span>A1</span><span class="field-unit">°C</span></label>
+              <input type="number" id="mat-a1" class="field-input" value="727" step="5" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mat-a3"><span>A3</span><span class="field-unit">°C</span></label>
+              <input type="number" id="mat-a3" class="field-input" value="880" step="5" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="mat-cghaz"><span>CGHAZ Limit</span><span class="field-unit">°C</span></label>
+            <input type="number" id="mat-cghaz" class="field-input" value="1100" step="10" />
+          </div>
+          <button type="button" id="btn-reset-mat" class="btn btn-sm btn-full">Reset to Kou (2003) Mild Steel Defaults</button>
+        </div>
+      </details>
+    </aside>
+
+    <!-- Right Main Interactive Workspace -->
+    <main class="workspace">
+      <!-- Always-Visible Engineering Limitations Banner -->
+      <div class="limitations-box">
+        <strong>Engineering Limitations Notice (Always Visible):</strong>
+        Rosenthal's analytical solutions assume a <strong>moving point (3D) or line (2D) heat source</strong>,
+        <strong>constant thermophysical properties</strong> (<em>k</em>, <em>ρC</em>, <em>α</em>),
+        <strong>no latent heat of melting/solidification</strong>, and <strong>adiabatic plate surfaces</strong>.
+        Predictions are educational &amp; preliminary estimates — never a pre-qualified industrial WPS/WPQR.
+      </div>
+
+      <!-- Dynamic Validation Messages (Errors & Warnings) -->
+      <div id="validation-container" aria-live="polite"></div>
+
+      <!-- ==================== TAB 1: DASHBOARD & OVERVIEW (OUTPUT 2) ==================== -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="onboard-card beginner-only" id="onboard-box">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.98rem;margin-bottom:0.25rem;">
+            New to Welding Heat Transfer? Try a 1-Click Scenario
+          </div>
+          <div style="font-size:0.84rem;color:var(--sub);">
+            An electric welding arc melts a central <strong>Fusion Zone (FZ)</strong> while nearby solid metal forms the
+            <strong>Heat-Affected Zone (HAZ)</strong>. Click any preset below and watch every number, contour, and cooling curve update instantly:
+          </div>
+          <div class="preset-grid">
+            <button type="button" class="btn btn-sm" data-quick="default_gtaw">Default GTAW (3D)</button>
+            <button type="button" class="btn btn-sm" data-quick="smaw_thick">Thick Plate + Preheat (3D)</button>
+            <button type="button" class="btn btn-sm" data-quick="gtaw_thin">Thin Sheet (2D)</button>
+            <button type="button" class="btn btn-sm" data-quick="PC01">Case PC01 (S355)</button>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.18rem;margin-bottom:0.65rem;">Live Simulation Telemetry Dashboard (Output 2)</h2>
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Net Heat Input (Hnet)</div><div class="kpi-value" id="kpi-hnet">—</div><span class="kpi-delta" id="kpi-hnet-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Gross Heat Input</div><div class="kpi-value" id="kpi-hgross">—</div><span class="kpi-delta" id="kpi-hgross-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Predicted Fusion Zone Width</div><div class="kpi-value" id="kpi-fz">—</div><span class="kpi-delta" id="kpi-fz-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Predicted HAZ Width (Per Side)</div><div class="kpi-value" id="kpi-haz">—</div><span class="kpi-delta" id="kpi-haz-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Active Thermal Model</div><div class="kpi-value" id="kpi-model">—</div><span class="kpi-delta" id="kpi-model-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">EN 1011-2 t8/5 Cooling Time</div><div class="kpi-value" id="kpi-t85">—</div><span class="kpi-delta" id="kpi-t85-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Centreline Cooling Rate (550 °C)</div><div class="kpi-value" id="kpi-cr">—</div><span class="kpi-delta" id="kpi-cr-sub">—</span></div>
+          <div class="kpi-card"><div class="kpi-label">Peak Temp at Fusion Boundary</div><div class="kpi-value" id="kpi-tm">—</div><span class="kpi-delta" id="kpi-tm-sub">—</span></div>
+        </div>
+
+        <!-- Conceptual Cross-Section SVG -->
+        <div class="card" id="conceptual-svg-card"></div>
+
+        <!-- 3-Question Beginner Result Decoder -->
+        <div class="decoder-grid beginner-only" id="overview-decoder"></div>
+
+        <!-- Model Selection Diagnostics & 2D vs 3D Table -->
+        <div class="card">
+          <h3 style="font-size:1rem;margin-bottom:0.5rem;">Model Selection Diagnostics &amp; 2D vs. 3D Comparison</h3>
+          <div id="regime-box" class="alert-box alert-info" style="margin-bottom:0.75rem;"></div>
+          <div class="table-wrap">
+            <table class="lab-table" id="tbl-2d3d">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Active Model</th>
+                  <th>Alternative Model</th>
+                  <th>Unit</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <details class="drawer" style="margin-top:0.75rem;">
+            <summary>Inspect Exact Unrounded Numerical Values (JSON Readout)</summary>
+            <pre id="raw-json-out" class="mono" style="font-size:0.74rem;overflow-x:auto;margin:0.6rem 0 0 0;color:var(--sub);"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TEMPERATURE DISTRIBUTION MAP (OUTPUT 1) ==================== -->
+      <section id="tab-heatmap" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;margin-bottom:0.7rem;">
+            <div>
+              <h2 style="font-size:1.15rem;margin:0;">2D Surface Temperature Contour Map (Output 1)</h2>
+              <div class="small-note">Hover anywhere to inspect exact Rosenthal temperature T(ξ, y) in °C. Contours mark Tm (Fusion), 1100 °C (CGHAZ), and A1 = 727 °C (HAZ).</div>
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <span class="small-note" style="margin:0;">Map Model:</span>
+              <select id="sel-map-model" class="field-select" style="width:auto;">
+                <option value="ACTIVE">Match Sidebar</option>
+                <option value="3D">Thick Plate (3D)</option>
+                <option value="2D">Thin Plate (2D)</option>
+              </select>
+            </div>
+          </div>
+          <div id="plot-contour" class="plot-box" style="min-height:520px;"></div>
+          <div class="decoder-grid beginner-only" id="heatmap-decoder"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: THERMAL CYCLES (OUTPUT 3) ==================== -->
+      <section id="tab-cycles" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Weld Thermal Cycles T(t) at Fixed Distances (Output 3)</h2>
+          <div class="small-note" style="margin-bottom:0.75rem;">Uses t = −ξ/v: t &lt; 0 s is heating ahead of the arc, t &gt; 0 s is cooling behind the arc. Shaded band shows the 800 → 500 °C transformation window.</div>
+          <div class="inline-controls">
+            <div>
+              <label class="field-label" for="inp-cycle-y"><span>Observation Distances y</span><span class="field-unit">mm (comma-sep)</span></label>
+              <input type="text" id="inp-cycle-y" class="field-input" value="1.5, 2.5, 3.5, 5.0" />
+            </div>
+            <div>
+              <label class="field-label" for="inp-cycle-tmax"><span>Cooling Window End</span><span class="field-unit">s</span></label>
+              <input type="number" id="inp-cycle-tmax" class="field-input" value="30" min="10" max="180" step="5" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" id="btn-cycle-auto" class="btn btn-sm btn-full">Auto-Place Across FZ &amp; HAZ</button>
+            </div>
+          </div>
+          <div id="plot-cycles" class="plot-box" style="min-height:500px;"></div>
+          <div class="table-wrap" style="margin-top:0.8rem;">
+            <table class="lab-table" id="tbl-cycles">
+              <thead>
+                <tr>
+                  <th>Distance y (mm)</th>
+                  <th>Peak Temp Tp (°C)</th>
+                  <th>Time of Peak (s)</th>
+                  <th>Metallurgical Zone</th>
+                  <th>Local Cycle t8/5 (s)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: HAZ SUB-ZONE MAP (OUTPUT 4) ==================== -->
+      <section id="tab-haz" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Heat-Affected Zone (HAZ) Sub-Zone Map &amp; Adams Comparison (Output 4)</h2>
+          <div class="small-note" style="margin-bottom:0.75rem;">Compares Rosenthal peak-temperature profile Tp(y) with Adams's closed-form 2D equation across CGHAZ, FGHAZ, ICHAZ, and SCHAZ.</div>
+          <div id="plot-haz" class="plot-box" style="min-height:540px;"></div>
+          <div class="table-wrap" style="margin-top:0.8rem;">
+            <table class="lab-table" id="tbl-haz">
+              <thead>
+                <tr>
+                  <th>Metallurgical Zone</th>
+                  <th>Temperature Range (°C)</th>
+                  <th>Span from Centreline (mm)</th>
+                  <th>Rosenthal Width (mm)</th>
+                  <th>Adams 2D Width (mm)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: WELD IMAGE MEASUREMENT TOOL (OUTPUT 5) ==================== -->
+      <section id="tab-macro" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Weld Macrograph Calibration &amp; Measurement Lab (Output 5)</h2>
+          <div class="small-note" style="margin-bottom:0.65rem;">
+            Upload any etched weld cross-section (JPG/PNG) or load a built-in open-access practice case. Click 2 points on the visible ruler to calibrate pixels/mm, then click 2 points across the Fusion Zone and 2 across the HAZ. Resizing the zoom slider preserves exact original-resolution coordinates.
+          </div>
+
+          <!-- 6-step Progress Stepper -->
+          <div class="stepper-6" id="macro-stepper"></div>
+
+          <div id="macro-alert"></div>
+
+          <!-- Step 1: Upload or Select Practice Macrograph -->
+          <div class="inline-controls">
+            <div>
+              <label class="field-label" for="inp-macro-file"><span>Step 1: Upload Macrograph</span><span class="field-unit">JPG / PNG</span></label>
+              <input type="file" id="inp-macro-file" class="field-input" accept="image/jpeg,image/png,.jpg,.jpeg,.png" style="font-family:'Inter',sans-serif;font-size:0.78rem;" />
+            </div>
+            <div>
+              <label class="field-label" for="sel-macro-sample"><span>Or Load Built-in Practice Case</span><span class="field-unit">CC-BY 4.0</span></label>
+              <select id="sel-macro-sample" class="field-select">
+                <option value="">— Select Practice Macrograph —</option>
+                <option value="PC01">PC01 — SMAW S355 JR (4 mm scale bar)</option>
+                <option value="PC02">PC02 — SMAW S355 JR (4 mm scale bar)</option>
+                <option value="PC03">PC03 — GTAW P91 Steel (5 mm scale bar)</option>
+                <option value="PC04">PC04 — GTAW ASTM A36 (5 mm scale bar)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="inp-ruler-mm"><span>Known Ruler Distance</span><span class="field-unit">mm</span></label>
+              <input type="number" id="inp-ruler-mm" class="field-input" value="4.0" step="0.5" min="0.1" />
+            </div>
+            <div>
+              <label class="field-label" for="inp-macro-zoom"><span>Display Width (Zoom-Safe)</span><span class="field-unit" id="lbl-zoom">720 px</span></label>
+              <input type="range" id="inp-macro-zoom" min="360" max="1000" step="20" value="720" />
+            </div>
+          </div>
+
+          <!-- Click Mode Toolbar -->
+          <div class="macro-toolbar">
+            <button type="button" class="btn btn-sm mode-btn active" data-mode="scale">Step 3: Ruler Scale (0/2)</button>
+            <button type="button" class="btn btn-sm mode-btn" data-mode="fz">Step 4: Fusion Zone (0/2)</button>
+            <button type="button" class="btn btn-sm mode-btn" data-mode="haz">Step 5: HAZ Width (0/2)</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-active">Clear Active Tool</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-all">Reset All Clicks</button>
+            <span class="mono" id="lbl-scale-status" style="font-size:0.78rem;color:var(--cyan);margin-left:auto;">Scale: Not calibrated</span>
+          </div>
+
+          <!-- Interactive HTML5 Canvas Stage -->
+          <div class="canvas-stage">
+            <canvas id="macro-canvas" width="720" height="360"></canvas>
+            <div class="small-note" id="macro-canvas-hint" style="margin-top:0.5rem;color:#cbd5e1;">
+              Upload an image or select PC01 above, then click directly on the macrograph to place markers.
+            </div>
+          </div>
+
+          <!-- Step 6: Measured vs Predicted Comparison -->
+          <h3 style="font-size:1rem;margin:1rem 0 0.5rem 0;">Step 6: Measured vs. Model-Predicted Comparison</h3>
+          <div class="table-wrap">
+            <table class="lab-table" id="tbl-macro-compare">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Measured (Image, mm)</th>
+                  <th>Predicted (Rosenthal, mm)</th>
+                  <th>Absolute Diff (mm)</th>
+                  <th>Difference (%)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="small-note" style="margin-top:0.55rem;">
+            <strong>Metrology Note:</strong> Accuracy depends on correct metallographic identification of the fusion boundary and outer etched HAZ boundary, plus placing ruler calibration endpoints accurately in the same focal plane.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: t8/5 & COOLING RATE (OUTPUT 6) ==================== -->
+      <section id="tab-cooling" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">EN 1011-2 t8/5 &amp; Centreline Cooling Rate Explorer (Output 6)</h2>
+          <div class="inline-controls">
+            <div style="grid-column: span 2;">
+              <label class="field-label" for="sld-preheat-live">
+                <span>Interactive Preheat Explorer (Drag to Test Preheat Effect Instantly)</span>
+                <span class="field-unit" id="lbl-preheat-live">25 °C</span>
+              </label>
+              <input type="range" id="sld-preheat-live" min="0" max="350" step="5" value="25" />
+            </div>
+            <div>
+              <label class="field-label" for="inp-eval-temp"><span>Cooling Rate Eval Temp T</span><span class="field-unit">°C</span></label>
+              <input type="number" id="inp-eval-temp" class="field-input" value="550" min="300" max="1200" step="10" />
+            </div>
+          </div>
+
+          <div id="cooling-risk-badge" class="alert-box alert-warn"></div>
+
+          <div class="kpi-grid" style="margin-bottom:0.85rem;">
+            <div class="kpi-card"><div class="kpi-label">Active t8/5 (EN 1011-2)</div><div class="kpi-value" id="cool-t85-active">—</div><span class="kpi-delta" id="cool-model-tag">—</span></div>
+            <div class="kpi-card"><div class="kpi-label">Active Cooling Rate |dT/dt|</div><div class="kpi-value" id="cool-cr-active">—</div><span class="kpi-delta" id="cool-eval-tag">at 550 °C</span></div>
+            <div class="kpi-card"><div class="kpi-label">3D Thick-Plate t8/5</div><div class="kpi-value" id="cool-t85-3d">—</div><span class="kpi-delta" id="cool-cr-3d">—</span></div>
+            <div class="kpi-card"><div class="kpi-label">2D Thin-Plate t8/5</div><div class="kpi-value" id="cool-t85-2d">—</div><span class="kpi-delta" id="cool-cr-2d">—</span></div>
+          </div>
+
+          <div id="plot-preheat" class="plot-box" style="min-height:430px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: PROCEDURE OPTIMIZER (OUTPUT 7) ==================== -->
+      <section id="tab-optimizer" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">Welding Procedure Optimizer — Current vs. Travel Speed Window (Output 7)</h2>
+          <div class="alert-box alert-warn" style="margin-bottom:0.8rem;">
+            <strong>Model-Based Advisory Only:</strong> Feasible combinations satisfy analytical Rosenthal &amp; EN 1011-2 constraints at fixed voltage, thickness, and preheat. They are <em>not</em> pre-qualified welding procedures (WPS/WPQR) and require experimental weld trials and macro-etch verification.
+          </div>
+
+          <div class="inline-controls">
+            <div><label class="field-label" for="opt-t85"><span>Target t8/5</span><span class="field-unit">s</span></label><input type="number" id="opt-t85" class="field-input" value="10.0" step="0.5" /></div>
+            <div><label class="field-label" for="opt-tol"><span>Allowed ± Tolerance</span><span class="field-unit">s</span></label><input type="number" id="opt-tol" class="field-input" value="3.0" step="0.5" /></div>
+            <div><label class="field-label" for="opt-haz"><span>Max HAZ Width / Side</span><span class="field-unit">mm</span></label><input type="number" id="opt-haz" class="field-input" value="4.0" step="0.2" /></div>
+            <div><label class="field-label" for="opt-imin"><span>Min Current I_min</span><span class="field-unit">A</span></label><input type="number" id="opt-imin" class="field-input" value="60" step="10" /></div>
+            <div><label class="field-label" for="opt-imax"><span>Max Current I_max</span><span class="field-unit">A</span></label><input type="number" id="opt-imax" class="field-input" value="260" step="10" /></div>
+            <div><label class="field-label" for="opt-vmin"><span>Min Speed v_min</span><span class="field-unit">mm/s</span></label><input type="number" id="opt-vmin" class="field-input" value="1.0" step="0.2" /></div>
+            <div><label class="field-label" for="opt-vmax"><span>Max Speed v_max</span><span class="field-unit">mm/s</span></label><input type="number" id="opt-vmax" class="field-input" value="8.0" step="0.5" /></div>
+            <div style="display:flex;align-items:flex-end;gap:0.4rem;">
+              <button type="button" id="btn-run-opt" class="btn btn-primary btn-full">Run Optimizer</button>
+            </div>
+          </div>
+
+          <div id="opt-status"></div>
+          <div id="plot-optimizer" class="plot-box" style="min-height:510px;"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin:0.85rem 0 0.5rem 0;">
+            <h3 style="font-size:1rem;margin:0;">Top Ranked Feasible Welding Procedures</h3>
+            <button type="button" id="btn-download-csv" class="btn btn-sm" disabled>Download Recommended Summary (CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="lab-table" id="tbl-opt">
+              <thead>
+                <tr>
+                  <th>Process</th><th>I (A)</th><th>v (mm/s)</th><th>Model</th><th>Hnet (kJ/mm)</th><th>FZ (mm)</th><th>HAZ (mm)</th><th>t8/5 (s)</th><th>t8/5 Err (s)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 8: PRACTICE CASES & SELF-CHECKS ==================== -->
+      <section id="tab-cases" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">Genuine Open-Access Literature Practice Cases (PC01–PC04)</h2>
+          <div class="small-note" style="margin-bottom:0.75rem;">
+            Published single-pass steel welds (CC-BY 4.0) comparing experimental macrograph widths against Rosenthal predictions. Click <strong>Load</strong> to simulate any case or open its macrograph in Tab 5.
+          </div>
+          <div id="plot-cases" class="plot-box" style="min-height:390px;"></div>
+          <div class="table-wrap" style="margin-top:0.8rem;">
+            <table class="lab-table" id="tbl-cases">
+              <thead>
+                <tr>
+                  <th>Case</th><th>Process</th><th>V / I / v</th><th>d (mm)</th><th>Hnet (kJ/mm)</th><th>FZ Meas / Pred (mm)</th><th>HAZ Meas / Pred (mm)</th><th>HAZ Diff (%)</th><th>t8/5 (s)</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">Live Mandatory Physics Self-Checks (Part 6 of Manual)</h2>
+          <div class="small-note" style="margin-bottom:0.75rem;">
+            Executed dynamically on your current active parameters to verify physical monotonicity and grid symmetry in real time.
+          </div>
+          <div id="self-checks-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 9: LIMITATIONS & REFERENCES ==================== -->
+      <section id="tab-limits" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.5rem;">Beginner Welding Glossary</h2>
+          <ul style="font-size:0.86rem;color:var(--sub);padding-left:1.2rem;margin-top:0;">
+            <li><strong>Arc Efficiency (η):</strong> Fraction of electrical power (V × I) actually entering the steel plate rather than lost to radiation/convection.</li>
+            <li><strong>Fusion Zone (FZ):</strong> Central weld bead that fully melted (Tp ≥ 1510 °C) and solidified.</li>
+            <li><strong>Heat-Affected Zone (HAZ):</strong> Adjacent solid steel heated above A1 (727 °C) without melting, changing crystal grain size and hardness.</li>
+            <li><strong>t8/5 Cooling Time:</strong> Seconds spent cooling from 800 °C to 500 °C — the critical window deciding whether steel forms tough ferrite/bainite or brittle martensite.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:0.5rem;">Key Model Assumptions &amp; References</h2>
+          <ol style="font-size:0.86rem;color:var(--sub);padding-left:1.25rem;line-height:1.6;">
+            <li><strong>D. Rosenthal</strong>, "The theory of moving sources of heat and its application to metal treatments," <em>Trans. ASME</em>, 68, 849–866, 1946.</li>
+            <li><strong>S. Kou</strong>, <em>Welding Metallurgy</em>, 2nd ed., Wiley, 2003, Ch. 2 (Default mild-steel properties: k = 40 W/m·K, ρC = 4.5×10⁶ J/m³·K, α = 9×10⁻⁶ m²/s, Tm = 1510 °C).</li>
+            <li><strong>K. E. Easterling</strong>, <em>Introduction to the Physical Metallurgy of Welding</em>, 2nd ed., Butterworth-Heinemann, 1992.</li>
+            <li><strong>C. M. Adams</strong>, "Cooling rates and peak temperatures in fusion welding," <em>Welding Journal</em>, 37(5), 210s–215s, 1958.</li>
+            <li><strong>EN 1011-2</strong>, <em>Welding — Recommendations for welding of metallic materials — Part 2: Arc welding of ferritic steels</em>, Annex D.</li>
+            <li><strong>Open-Access Practice Cases (CC-BY 4.0):</strong> doi:10.3390/ma17092051 (PC01–PC02); doi:10.1038/s41598-025-90998-x (PC03); doi:10.1016/j.heliyon.2023.e19708 (PC04).</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="lab-footer">
+    <div>MME-429(L) Materials Engineering Lab-VI · Group 3 (Experiment 12) · Weld Thermal Simulator</div>
+    <div>
+      <a href="../index.html">Documentation Website</a> ·
+      <a href="https://github.com/maryamshahid7/MME429-G3-Weld-Thermal-Simulator" target="_blank" rel="noopener">GitHub Repository</a> ·
+      <a href="https://share.streamlit.io/deploy?repository=maryamshahid7/MME429-G3-Weld-Thermal-Simulator&amp;branch=main&amp;mainModule=app/app.py" target="_blank" rel="noopener">Streamlit Source (app/app.py)</a>
+    </div>
+  </footer>
+
+  <script src="thermal-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
